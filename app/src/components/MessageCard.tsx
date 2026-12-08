@@ -1,3 +1,4 @@
+import { forwardRef, type ComponentRef } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { colors, radius, sizes, spacing, type } from '../theme/theme';
@@ -6,12 +7,17 @@ import type { OracleMessage } from '../types/message.types';
 const SCREEN_SIDE_MARGINS = spacing.xl * 2;
 const NARROW_CARD_WIDTH = 300;
 
+export type MessageCardHandle = ComponentRef<typeof View>;
+
 type MessageCardProps = {
   message: OracleMessage;
   testID?: string;
 };
 
-export function MessageCard({ message, testID }: MessageCardProps) {
+export const MessageCard = forwardRef<MessageCardHandle, MessageCardProps>(function MessageCard(
+  { message, testID },
+  ref,
+) {
   const { width: windowWidth } = useWindowDimensions();
   const cardWidth = Math.min(windowWidth - SCREEN_SIDE_MARGINS, sizes.cardMaxWidth);
   const padding = cardWidth < NARROW_CARD_WIDTH ? 20 : spacing.xl;
@@ -20,6 +26,7 @@ export function MessageCard({ message, testID }: MessageCardProps) {
   // card grow with large system fonts instead of clipping the message.
   return (
     <View
+      ref={ref}
       testID={testID}
       collapsable={false}
       style={[styles.card, { width: cardWidth, minHeight: cardWidth * 1.25, padding }]}
@@ -32,7 +39,7 @@ export function MessageCard({ message, testID }: MessageCardProps) {
       </Text>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: {

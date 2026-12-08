@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { getMessages } from '../services/messagesService';
+import { getMessageById, getMessages } from '../services/messagesService';
 import type { OracleMessage } from '../types/message.types';
 import { pickRandomMessage } from '../utils/randomMessage';
 
@@ -17,5 +17,14 @@ export function useOracleMessage() {
     if (next) setCurrentMessage(next);
   }, [pool]);
 
-  return { status, currentMessage, consult };
+  /** DEV-only helper for QA deterministic message selection (US07-Q02/Q06/Q14). */
+  const showMessageById = useCallback((id: string): boolean => {
+    if (!__DEV__) return false;
+    const found = getMessageById(id);
+    if (!found) return false;
+    setCurrentMessage(found);
+    return true;
+  }, []);
+
+  return { status, currentMessage, consult, showMessageById };
 }

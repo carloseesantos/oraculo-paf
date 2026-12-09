@@ -65,9 +65,9 @@ O contrato de dados, as responsabilidades dos services/hooks e as dependências 
 
 ---
 
-## Marco EP.05 — Versão 5.0
+## Marco EP.05 — Versão 5.0 (registro de 03/11/2026)
 
-> **A versão 5.0 é o fechamento auditável do EP.05, não o término do desenvolvimento.** O MVP não está concluído, não há release publicado e nenhuma funcionalidade foi validada em Android físico ou observada em execução.
+> **A versão 5.0 é o fechamento auditável do EP.05, não o término do desenvolvimento.** Naquela data o MVP não estava concluído, não havia release publicado e nenhuma funcionalidade tinha sido validada em Android físico ou observada em execução. O que aconteceu depois está na seção do EP.06. `app.version` continua `5.0` até revisão humana.
 
 - **Episódio:** EP.05 — Do backlog à execução: colocando nosso time de agentes IA para trabalhar.
 - **Data de consolidação:** 03/11/2026 (versão de entrada 4.5).
@@ -75,7 +75,7 @@ O contrato de dados, as responsabilidades dos services/hooks e as dependências 
 - **Auditoria pós-consolidação:** 12/11/2026 — seção 12 do relatório; estados explícitos por tarefa em `docs/TASKS.md` §18.2.
 - **Handoff editorial do capítulo 5:** `docs/EP05_EDITORIAL_HANDOFF.md`.
 
-### Stack efetivamente utilizada
+### Stack no fechamento do EP.05
 
 Expo SDK 58 (`expo@58.0.23`), React Native 0.88.1, React 19.3.0, TypeScript 6.0.3 (modo estrito), `react-native-safe-area-context` 5.11.1 e `expo-status-bar`. Sem Expo Router nem React Navigation: uma única Home. AsyncStorage, `expo-sharing`, biblioteca de captura e EAS ainda **não** estão instalados/configurados.
 
@@ -89,7 +89,9 @@ Expo SDK 58 (`expo@58.0.23`), React Native 0.88.1, React 19.3.0, TypeScript 6.0.
 | Frontend Mobile | Scaffold `app/` + primeira fatia Must | Implementado; verificado apenas de forma estática |
 | PMO | `docs/EP05_EXECUTION_REPORT.md` e atualização da documentação | Consolidado |
 
-### Funcionalidades implementadas (código, sem validação em execução)
+### Funcionalidades no fechamento do EP.05
+
+Quadro de 03/11/2026. A `ref` de captura e a US-07 entraram na rodada seguinte.
 
 - **US-04** — JSON local tipado e validado; registros inválidos ficam fora do pool; pool vazio leva a um estado de falha segura.
 - **US-05** — base de 18 mensagens aprovadas integrada sem alterações.
@@ -119,7 +121,7 @@ Primeira execução do app (emulador, Expo Go ou build de desenvolvimento); cen�
 - 5 vulnerabilidades moderadas no tooling do Expo; a correção `--force` rebaixaria o SDK e não foi aplicada (RISK-015).
 - Identidade visual pendente de aprovação (RISK-008) e legibilidade/captura com fonte ampliada (RISK-018).
 
-### Próximos passos (EP.06)
+### Próximos passos escritos em 03/11/2026
 
 1. Abrir o app e executar os cenários iniciais de US-01 e US-02, com registro de evidência.
 2. Spike de compartilhamento (US-07) em Android físico, com fallback em texto.
@@ -129,12 +131,29 @@ Primeira execução do app (emulador, Expo Go ou build de desenvolvimento); cen�
 
 ---
 
+## Rodada EP.06 — compartilhamento (09/12/2026)
+
+A versão documental **continua 5.0**. A passagem para 6.0 está proposta e só deve ser gravada depois da revisão humana deste encerramento. `app/package.json` e `app/app.json` permanecem em `1.0.0`.
+
+Branch `feat/ep06-us07-share`. Relato: `docs/EP06_EXECUTION_REPORT.md`. Insumo do capítulo 6: `docs/EP06_EDITORIAL_HANDOFF.md`.
+
+**US-07 está implementada e foi exercitada no Android Emulator. Não está aprovada como aceite formal e não foi validada em Android físico.**
+
+- Há código de captura PNG, botão Compartilhar e fallback textual (`shareService`, `ShareButton`, `ref` no `MessageCard`).
+- As capturas `docs/evidences/EP06-S02.png` e `EP06-S06.png` mostram a sheet nativa com a imagem do card (`msg-015` e `msg-001`).
+- O responsável pelo produto declarou que o compartilhamento e o fallback funcionaram no ambiente disponível e que não havia aparelho físico (DEC-027). O ramo textual não aparece nas imagens.
+- US-09 e US-13 continuam pendentes. Com elas abertas, o MVP permanece incompleto.
+
+Verificações estáticas repetidas em 09/12/2026: `typecheck` exit 0, `check:messages` 17/17, export Android de 643 módulos. `expo-doctor` 19/20 por patches desatualizados. Oito vulnerabilidades no `npm audit`; a correção `--force` instalaria `expo@52.0.49` e não foi aplicada.
+
+---
+
 ## Estrutura de arquivos existente
 
 ```text
 oraculo-paf/
   README.md
-  app.version                  # versão do repositório/série (5.0)
+  app.version                  # versão do repositório/série (5.0; 6.0 proposta, não aplicada)
   docs/
     PROJECT_CONTEXT.md
     AGENTS.md
@@ -151,6 +170,13 @@ oraculo-paf/
     DIARY.md
     EP05_EXECUTION_REPORT.md
     EP05_EDITORIAL_HANDOFF.md
+    EP06_ARC_HANDOFF.md
+    EP06_FE_HANDOFF.md
+    EP06_QA_SHARE_PLAN.md
+    EP06_QA_RESULTS.md
+    EP06_EXECUTION_REPORT.md
+    EP06_EDITORIAL_HANDOFF.md
+    evidences/                 # capturas EP06-S01…S06 e S08 (não há S07)
     adr/
       ADR-001-stack-expo-react-native.md
       ADR-002-json-local-no-mvp.md
@@ -172,6 +198,7 @@ oraculo-paf/
       components/
         ConsultButton.tsx
         MessageCard.tsx
+        ShareButton.tsx
       data/
         messages.json
       hooks/
@@ -180,6 +207,7 @@ oraculo-paf/
         HomeScreen.tsx
       services/
         messagesService.ts
+        shareService.ts
       theme/
         theme.ts
       types/
@@ -189,7 +217,7 @@ oraculo-paf/
         validateMessage.ts
 ```
 
-Ainda não existem: `app/eas.json`, `history.types.ts`, `historyService.ts`, `shareService.ts`, `useHistory.ts`, `ShareButton.tsx`. A existência de um arquivo não prova funcionalidade validada. `node_modules/` e `.expo/` são locais e ignorados pelo Git.
+Ainda não existem: `app/eas.json`, `history.types.ts`, `historyService.ts`, `useHistory.ts`. A existência de `shareService.ts` e `ShareButton.tsx` prova implementação, não aceite em Android físico. `node_modules/` e `.expo/` são locais e ignorados pelo Git.
 
 ### Executar as verificações locais
 
@@ -222,6 +250,8 @@ npx expo start
 | `docs/DIARY.md` | Histórico real de execução e aprendizados |
 | `docs/EP05_EXECUTION_REPORT.md` | Relatório de execução do EP.05 (03/11/2026) e auditoria posterior (12/11/2026) |
 | `docs/EP05_EDITORIAL_HANDOFF.md` | Insumo autossuficiente para o capítulo 5: narrativa, linha do tempo e matriz de evidências |
+| `docs/EP06_EXECUTION_REPORT.md` | Auditoria do EP.06: Git, agentes, provas, pendências e riscos da US-07 |
+| `docs/EP06_EDITORIAL_HANDOFF.md` | Insumo do capítulo 6, com limites do que pode ser afirmado |
 | `docs/adr/` | ADR-001 a ADR-005, já existentes e aprovados |
 | `app.version` | Versão do repositório e da série de episódios |
 
@@ -291,7 +321,7 @@ Regras operacionais:
 
 ## Série editorial
 
-A série **Do Zero ao Produto**, da newsletter **Papo de Gerente**, relata prompts, respostas, decisões, erros, código e validações reais. O EP.04 cobriu a transformação do backlog em critérios testáveis, tarefas e mapa técnico. O EP.05 registrou a passagem à execução: quatro agentes especializados transformaram o backlog em uma primeira implementação, e ficaram explícitas as decisões, riscos e validações que ainda exigem atuação humana. O EP.06 começa pela primeira execução observada do app e pelo compartilhamento em Android.
+A série **Do Zero ao Produto**, da newsletter **Papo de Gerente**, relata prompts, respostas, decisões, erros, código e validações reais. O EP.04 cobriu a transformação do backlog em critérios testáveis, tarefas e mapa técnico. O EP.05 registrou a passagem à execução. O EP.06 implementou o compartilhamento e o mostrou na sheet de imagem de um Android Emulator; o responsável pelo produto homologou esse fluxo e o fallback no ambiente disponível. A US-07 não teve aceite formal, o Android físico não entrou, e o MVP segue incompleto enquanto o histórico (US-09) e a build interna (US-13) estiverem pendentes.
 
 **Frase guia:** “Antes de acelerar com IA, organize o caminho.”
 

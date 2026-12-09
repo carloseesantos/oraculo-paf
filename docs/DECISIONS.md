@@ -918,3 +918,74 @@ Nenhuma decisão nova foi criada e nenhum status acima foi alterado. O quadro ap
 **Ratificação recomendada (não é decisão):** o responsável confirma explicitamente DEC-019 a DEC-023, ou registra ressalvas, antes do EP.06. Continuam pendentes DEC-024 (identidade visual) e a política de IDs duplicados da DEC-021.
 
 **Terminologia do histórico:** DEC-008 e ADR-004 dizem "últimas 10 mensagens". A interpretação operacional vigente é a da DEC-023: dez **eventos de consulta**, com repetição de `messageId` permitida. Os textos de DEC-008 e ADR-004 foram preservados.
+
+---
+
+# Decisões da rodada EP.06 (09/12/2026)
+
+A estratégia imagem + texto continua sendo a ADR-005. As decisões abaixo registram só o que foi efetivamente escolhido ou aprovado nesta rodada. Nenhuma delas é o aceite formal da US-07.
+
+---
+
+# DEC-026 — Implementar a ADR-005 com view-shot, expo-sharing e Share do React Native
+
+## Contexto
+
+A ADR-005 já definia captura de imagem, compartilhamento nativo e fallback em texto, sem nomear bibliotecas. O Architect propôs o mecanismo em `docs/EP06_ARC_HANDOFF.md`. O Frontend o implementou nos commits `96ea4a2` (código) e `fc46ebd` (dependências e plugin).
+
+## Decisão
+
+Usar `react-native-view-shot@6.1.1` para capturar só a view do `MessageCard` e `expo-sharing@~58.0.24` para compartilhar o PNG. Se a captura, a disponibilidade ou a abertura da imagem falhar, usar `Share.share` do React Native com o texto e a marca. Cancelamento identificável não dispara fallback nem aviso de sucesso. `invoked` significa chamada nativa concluída sem erro, não entrega comprovada.
+
+As versões foram as que ficaram em `app/package.json` e no lockfile. O PMO não reexecutou `npx expo install`.
+
+## Justificativa
+
+É a aplicação concreta da ADR-005, com duas dependências específicas e um template único. Não altera a decisão arquitetural nem cria ADR novo.
+
+## Impacto no MVP
+
+O fluxo Home → Consultar → card → Compartilhar existe no código. `app.json` ganhou o plugin `expo-sharing`. A versão técnica do app permanece `1.0.0`. A política de `shareable: false` não foi decidida; as 18 mensagens atuais são compartilháveis.
+
+## Status
+
+Decisão técnica vigente no código da branch `feat/ep06-us07-share`. Não é aprovação de aceite da US-07.
+
+---
+
+# DEC-027 — Homologar o compartilhamento e o fallback no ambiente disponível, e adiar o Android físico
+
+## Contexto
+
+Em 08/12/2026 foram capturadas oito imagens do Android Emulator (`docs/evidences/EP06-S01.png` a `S06.png` e `S08.png`; não existe `S07.png`). Em 09/12/2026 o responsável pelo produto reescreveu `docs/EP06_QA_RESULTS.md` (commit `58ee6a6`, autor Carlos Eugenio) e registrou a declaração:
+
+> Os testes em android fisico ainda não vão acontecer, pois não temos dispositivo disponivel. O compartilhamento funcionou e o fallback também, talvez os prints não tenham evidenciado isso. Considere esses testes como funcionais e validados por mim.
+
+Não há transcrição separada dessa fala. A evidência da aprovação é o próprio commit.
+
+## Decisão
+
+Considerar, por aprovação humana, que o compartilhamento de imagem e o fallback textual funcionaram no ambiente disponível (emulador). O Android físico fica adiado por indisponibilidade de dispositivo, não por reprovação.
+
+## Justificativa
+
+O responsável pelo produto limitou a frase ao compartilhamento e ao fallback. As imagens mostram a sheet de imagem; não mostram o ramo textual, o dispositivo físico nem a maior parte dos cenários Q07–Q17.
+
+## Impacto no MVP
+
+- A rodada editorial do EP.06 pode narrar esse resultado, com a origem humana e o limite.
+- US07-T01, o GO formal da US-07 e o GO do MVP permanecem pendentes.
+- A frase não cobre entrega a uma pessoa, adoção espontânea, modo avião, fonte ampliada, duplo toque nem falha injetada.
+
+## Status
+
+Aprovação humana limitada. Registrada em 09/12/2026.
+
+---
+
+## Pendências de decisão que esta rodada não aprovou
+
+- Alinhar ou não os patches do SDK 58. Em 09/12/2026, `npx expo install --check` e `npx expo-doctor` pedem `expo ~58.1.2`, `expo-status-bar ~58.0.6` e `react-native` 0.88.2. Nada foi instalado.
+- Aplicar `npm audit fix` ou `npm audit fix --force`. O `--force` instalaria `expo@52.0.49`. Não foi executado (DEC-019 segue valendo).
+- Identidade visual (DEC-024) e política de IDs duplicados (DEC-021).
+- Promover `app.version` para 6.0. Texto proposto no relatório do EP.06; só entra depois de revisão humana. `app/package.json` e `app/app.json` permanecem em `1.0.0`.

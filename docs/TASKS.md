@@ -621,6 +621,8 @@ Planejar validação técnica antecipada do share.
 * [ ] Falha de imagem aciona fallback ou erro não bloqueante.
 * [ ] Evidência registrada no QA.
 
+**Status EP.06 (09/12/2026):** dimensões e pendências de TASK-US07-01, TASK-US07-02 e TASK-US07-03 estão na seção 21. Os critérios acima não foram marcados porque a validação em Android físico não ocorreu.
+
 ---
 
 ## US-09 — Persistir últimas 10 consultas
@@ -1439,3 +1441,35 @@ JSON local → Consultar → Card → Compartilhar → Histórico local → Buil
 3. **Histórico (US-09)** — `history.types.ts`, `historyService.ts`, integração na consulta com serialização de gravações; executar US09-QA01…QA10 conforme `docs/QA_US09_Estrategia_Evidencia_EP05.md`.
 4. **Decisões humanas pendentes** — aprovar ou ajustar os tokens visuais (TASK-US12-01) e confirmar a política de IDs duplicados (DEC-021).
 5. **Build interna (US-13)** — `eas.json`, build Android, `QA_CHECKLIST.md` §9 e decisão GO/NO-GO.
+
+A seção 21 registra o que, dessa sequência, foi feito na rodada de compartilhamento. As seções 18.1 e 18.2 continuam sendo a fotografia do EP.05.
+
+---
+
+# 21. Controle de status — EP.06 / US-07 (auditoria PMO, 09/12/2026)
+
+Fotografia depois de ler os handoffs, o código, os commits `96ea4a2`, `fc46ebd` e `58ee6a6`, as oito capturas em `docs/evidences/` e de reexecutar as verificações estáticas. Relato completo: `docs/EP06_EXECUTION_REPORT.md`.
+
+Dimensões, separadas de propósito:
+
+* **documentado** — estratégia ou contrato escrito;
+* **implementado** — código presente no repositório;
+* **verificado estaticamente** — typecheck, script ou empacotamento, sem abrir o app;
+* **observado em emulador** — visto em execução no Android Emulator;
+* **validado em Android físico** — aceito no dispositivo real contra o critério da tarefa.
+
+| Tarefa | documentado | implementado | verificado estaticamente | observado em emulador | validado em Android físico | Pendência distinta |
+|---|---|---|---|---|---|---|
+| TASK-US07-01 | Sim. ADR-005 e `docs/EP06_ARC_HANDOFF.md` | A tarefa é de estratégia. O mecanismo está em TASK-US07-02 | Não se aplica à estratégia | O caminho de imagem foi o que a sheet mostrou. O fallback textual não aparece nas capturas | Não | Política de `shareable: false` segue sem decisão do Product Owner. As 18 mensagens atuais estão com `shareable: true` |
+| TASK-US07-02 | Contrato `shareCurrentCard` no handoff do Architect | Sim. `shareService.ts`, `ShareButton.tsx`, `ref` em `MessageCard.tsx`, integração em `HomeScreen.tsx`, `expo-sharing` e `react-native-view-shot` | Sim, reproduzido pelo PMO em 09/12/2026: `typecheck` exit 0; `check:messages` 17/17; export Android 643 módulos | Parcial. Sheet de imagem para `msg-015` e `msg-001`. Cancelamento, reentrância, falhas injetadas e fallback não têm evidência visual | Não | Inspeção do PNG original; fallback com prova independente; cenários Q07–Q13 e Q15–Q17 |
+| TASK-US07-03 | Critério de Android real já estava no checklist | O código existe; a validação pedida pela tarefa não | Não substitui o dispositivo | Preliminar. Não cumpre o critério "Android real" | Não | US07-T01 adiado: o responsável informou que não havia dispositivo. Homologação humana no emulador não fecha esta tarefa |
+
+**Estado da US-07:** implementada; caminho de imagem observado no emulador; fallback textual declarado pelo responsável pelo produto, sem captura desse ramo no repositório; aceite formal pendente.
+
+**Efeitos colaterais observados, sem promover outras histórias a validadas:**
+
+* TASK-US06-02 passou a expor `forwardRef` e `collapsable={false}` no commit `96ea4a2`. Fonte ampliada e Android físico continuam pendentes (TASK-US05-03, TASK-US06-03, RISK-018).
+* A Home foi vista no Android Emulator nas oito capturas de 08/12/2026. O diário de 12/11/2026 também afirma uma execução anterior com Expo Go SDK 58, sem arquivo de imagem nesse commit. US01 e US02 não tiveram o checklist executado item a item.
+* US-09 e US-13 permanecem pendentes: não há `historyService`, AsyncStorage nem `eas.json`.
+
+**Fora desta rodada:** alinhamento dos patches do SDK 58 (agora `expo ~58.1.2`, `expo-status-bar ~58.0.6`, `react-native` 0.88.2), identidade visual (DEC-024), política de IDs duplicados (DEC-021) e GO/NO-GO do MVP.

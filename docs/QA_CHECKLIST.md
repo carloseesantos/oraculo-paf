@@ -586,6 +586,31 @@ Verificações estáticas apoiam, mas não substituem, os cenários de runtime e
 
 ---
 
+## 14. Estado de execução — EP.06 / US-07 (09/12/2026)
+
+A seção 13 permanece como registro do EP.05. A Home já foi vista no Android Emulator; isso não preenche a seção 9 nem valida a US-07 em Android físico.
+
+Fonte da classificação por cenário Q01–Q17: `docs/EP06_QA_RESULTS.md` (commit `58ee6a6`). O PMO reinspecionou as oito imagens e concordou com essa classificação. Nenhum cenário abaixo foi promovido além da prova existente. O PMO não reexecutou o app: nesta máquina não há `adb`.
+
+**Contagem herdada do documento de QA, não recontada como testes novos:** `PASS` visual 1 (US07-Q03), `PASS (PO)` 1 (US07-Q12), `BLOCKED` 5, `NOT RUN` 10, `FAIL` 0. Há ainda uma homologação transversal do responsável: compartilhamento de imagem no emulador. Ela não transforma US07-Q04 nem US07-T01 em `PASS`.
+
+| ID do checklist | O que há de execução | Prova | Situação |
+|---|---|---|---|
+| US07-P01 | Sheet nativa com título "Sharing image" para dois cards | `EP06-S02.png` (`msg-015`), `EP06-S06.png` (`msg-001`) | Observado no emulador |
+| US07-P02 | Google Lens abriu e leu a imagem de `msg-015`. Não há app de mensagem nem envio a uma pessoa | `EP06-S03A.png`, `EP06-S03B.png` | Destino de interpretação no emulador. Critério de recebimento não atendido |
+| US07-P03 | A prévia da sheet repete o texto do card visível na Home imediatamente antes | S01 com S02; S05 com S06; OCR do Lens para `msg-015` | Correspondência visual no emulador. PNG original não arquivado |
+| US07-P04 | Nas oito capturas não aparece pedido de login do ORÁCULO | `docs/evidences/EP06-S0*.png` | Apoio visual no trecho capturado. Sem roteiro dedicado |
+| US07-N01 | A Home reaparece usável, com a mesma `msg-015` e sem aviso de erro visível | `EP06-S04.png` | Prova insuficiente de cancelamento. Não marcado como executado |
+| US07-N02 | Nenhuma sheet de texto nas imagens. O responsável declarou, no commit `58ee6a6`, que o fallback funcionou | `docs/EP06_QA_RESULTS.md` | Declaração humana. Sem evidência independente de procedimento, destino ou arquivo |
+| US07-E01 | As capturas mostram ícone de Wi-Fi. Não há modo avião | oito PNGs | NOT RUN |
+| US07-E02 | Sem cronometragem nem log de layout | — | NOT RUN |
+| US07-E03 | A sequência de arquivos passa de `msg-015` para `msg-001`, e cada prévia combina com o card da vez | S01, S02, S05, S06 | Indício visual. Sem vídeo contínuo nem `messageId` na tela. Não marcado como executado por completo |
+| US07-T01 | A barra da janela diz "Android Emulator - Medium_Phone_API_3..." | oito PNGs, software `gnome-screenshot` | NOT RUN |
+
+A seção 9 continua sem preenchimento. Não houve build EAS, instalação em Android físico nem decisão GO/NO-GO do MVP.
+
+---
+
 ## Referências
 
 - `docs/PROJECT_CONTEXT.md` — hipótese e critérios de pronto  

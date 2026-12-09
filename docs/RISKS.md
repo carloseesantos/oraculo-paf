@@ -76,6 +76,10 @@ Ativo.
 
 O card implementado é mínimo (fundo sólido, marca discreta, mensagem; um template). A captura de imagem ainda não existe e o card não expõe `ref`. O risco continua ativo até o compartilhamento funcionar em Android.
 
+## Atualização EP.06 (09/12/2026)
+
+A rodada manteve um template, marca discreta e o botão Compartilhar fora da view capturada. Não houve segundo template, tela nova nem refinamento visual. O risco continua ativo: fonte ampliada e Android físico seguem sem teste, e a tentação de sofisticar o card permanece.
+
 ---
 
 # RISK-002 — Histórico local inflar em escopo
@@ -343,6 +347,12 @@ Ativo.
 
 O compartilhamento (US-07) **não foi implementado**: não há `shareService`, `ShareButton`, `expo-sharing` nem biblioteca de captura instaladas. O risco não diminuiu; a probabilidade permanece média e o spike em Android físico passa a ser o primeiro item funcional do EP.06.
 
+## Atualização EP.06 (09/12/2026)
+
+O código existe e a sheet de imagem foi vista no Android Emulator (`EP06-S02.png`, `EP06-S06.png`). O responsável declarou que o fallback também funcionou; esse ramo não tem captura. Não houve Android físico. Impacto alto e probabilidade média permanecem. Status: **Ativo**.
+
+Leitura de código, sem falha observada: se `Sharing.isAvailableAsync()` vier `false` e o primeiro `Share.share` lançar erro, o `catch` de `shareCurrentCard` pode chamar o texto uma segunda vez. Fica como teste direcionado, não como defeito reproduzido.
+
 ---
 
 # RISK-010 — Backlog perder foco durante execução
@@ -524,6 +534,10 @@ Frontend Mobile Agent + DevOps / Build Agent.
 
 Ativo.
 
+## Atualização EP.06 (09/12/2026)
+
+O diário de 12/11/2026 afirma execução no Android Emulator com Expo Go SDK 58, sem imagem versionada nesse commit. As oito capturas de 08/12/2026 são `gnome-screenshot` da janela "Android Emulator - Medium_Phone_API_3..." e trazem um ícone de engrenagem, sem identificar Expo Go ou build de desenvolvimento e sem aparelho físico. A compatibilidade com o Expo Go de um Android físico continua desconhecida. Status: **Ativo**.
+
 ---
 
 # RISK-015 — Vulnerabilidades moderadas nas ferramentas de desenvolvimento do Expo
@@ -560,6 +574,12 @@ O gatilho de reavaliação ocorreu. `npx expo install --check` retornou código 
 
 Ação proposta, com autorização humana: avaliar a atualização de patch com `npx expo install --fix` antes da primeira execução observada. Depois, reexecutar typecheck, `check:messages`, `expo-doctor` e `npm audit`, sem rebaixar o SDK. A mesma divergência pode afetar a compatibilidade com o Expo Go (RISK-014).
 
+## Atualização EP.06 (09/12/2026)
+
+Reexecutado pelo PMO, sem instalar nada. `npx expo install --check` e `npx expo-doctor` (19/20) pedem agora `expo ~58.1.2` (instalado 58.0.23), `expo-status-bar ~58.0.6` (instalado 58.0.4) e `react-native` 0.88.2 (instalado 0.88.1). O handoff do Frontend, em 08/12, citava `expo ~58.1.1` e `expo-status-bar ~58.0.5`; a expectativa do registro mudou de novo.
+
+`npm audit`: 8 vulnerabilidades (1 critical `cross-spawn`, 1 high `ws`, 6 moderate). `npm audit fix --force` instalaria `expo@52.0.49`. Não foi executado. Parte dos alertas oferece `npm audit fix` sem `--force`; também não foi executado, para não alterar a árvore no meio da auditoria. Status: **Ativo (monitorado)**.
+
 ---
 
 # RISK-016 — Implementação sem validação em runtime
@@ -588,11 +608,15 @@ Frontend Mobile Agent + QA Agent.
 
 ## Status
 
-Ativo.
+Mitigado parcialmente.
 
 ## Atualização — auditoria 12/11/2026
 
 Sem mudança. A auditoria reproduziu typecheck, `check:messages` e o export Android (634 módulos), mas o ambiente também não tem `adb`, emulador nem `eas`. A interface continua nunca observada em execução. O primeiro passo concreto continua sendo disponibilizar um aparelho ou emulador.
+
+## Atualização EP.06 (09/12/2026)
+
+A Home, o card e a sheet de imagem foram vistos no Android Emulator em 08/12/2026 (oito PNGs). Isso reduz a parte do risco que dizia que a interface nunca tinha sido aberta. Continuam sem observação: Android físico, modo avião, fonte ampliada, cancelamento comprovado, duplo toque, falhas injetadas e o ramo textual. O ambiente desta auditoria também não tem `adb`. Status alterado para **Mitigado parcialmente**. Não está encerrado.
 
 ---
 
@@ -655,13 +679,17 @@ UX/UI Agent + Frontend Mobile Agent + QA Agent.
 
 Ativo.
 
+## Atualização EP.06 (09/12/2026)
+
+`EP06-S08.png` mostra `msg-013` legível na Home, na fonte em que o emulador estava. Não há captura dessa mensagem, não há `msg-009` e não há escala de 130% ou 150%. Status: **Ativo**.
+
 ---
 
 # Resumo dos riscos ativos
 
 | ID       | Risco                                      | Impacto | Probabilidade | Dono sugerido      | Status |
 | -------- | ------------------------------------------ | ------- | ------------- | ------------------ | ------ |
-| RISK-001 | Card virar projeto visual complexo         | Alto    | Alta          | UX/UI + Frontend   | Ativo  |
+| RISK-001 | Card virar projeto visual complexo         | Alto    | Alta          | UX/UI + Frontend   | Ativo (um template nesta rodada; fonte ampliada e Android físico pendentes) |
 | RISK-002 | Histórico inflar em escopo                 | Médio   | Alta          | Product Owner      | Ativo  |
 | RISK-003 | “Só mais uma tela” virar padrão            | Alto    | Alta          | PO + PMO           | Ativo  |
 | RISK-004 | Backend/analytics entrarem cedo            | Alto    | Média         | PO + Arquiteto     | Ativo  |
@@ -669,16 +697,16 @@ Ativo.
 | RISK-006 | Visual/animação prejudicar performance     | Médio   | Média         | UX + Frontend + QA | Ativo  |
 | RISK-007 | IA generativa parecer obrigatória          | Alto    | Média         | PO + PMO           | Ativo  |
 | RISK-008 | Identidade visual atrasar validação        | Médio   | Média         | UX/UI              | Ativo (identidade pendente de aprovação) |
-| RISK-009 | Compartilhamento falhar em device real     | Alto    | Média         | Frontend + QA      | Ativo (US-07 não implementada) |
+| RISK-009 | Compartilhamento falhar em device real     | Alto    | Média         | Frontend + QA      | Ativo (imagem vista no emulador; Android físico não testado) |
 | RISK-010 | Backlog perder foco                        | Alto    | Alta          | PMO + PO           | Mitigado parcialmente |
 | RISK-011 | Código começar antes da arquitetura mínima | Médio   | Média         | Arquiteto + PMO    | Mitigado |
 | RISK-012 | Documentação virar burocracia              | Médio   | Média         | PMO                | Ativo  |
 | RISK-013 | JSON local inválido quebrar experiência | Médio | Média | Storyteller + Frontend + QA | Mitigado parcialmente |
-| RISK-014 | SDK 58 incompatível com Expo Go no Android | Médio | Média | Frontend + DevOps | Ativo |
-| RISK-015 | Vulnerabilidades moderadas no tooling Expo | Baixo | Baixa | Frontend + DevOps | Ativo (monitorado; patches do SDK 58 desatualizados em 12/11/2026) |
-| RISK-016 | Implementação sem validação em runtime | Alto | Média | Frontend + QA | Ativo |
+| RISK-014 | SDK 58 incompatível com Expo Go no Android | Médio | Média | Frontend + DevOps | Ativo (sem aparelho físico; capturas não identificam o cliente) |
+| RISK-015 | Vulnerabilidades e patches do tooling Expo | Baixo | Baixa | Frontend + DevOps | Ativo (monitorado; em 09/12/2026: 8 vulnerabilidades e patches `58.1.2` / `58.0.6` / RN `0.88.2`) |
+| RISK-016 | Implementação sem validação em runtime | Alto | Média | Frontend + QA | Mitigado parcialmente (Home e sheet no emulador; físico e vários cenários sem observação) |
 | RISK-017 | US-09 não implementada / reentrância assíncrona | Alto | Média | Frontend + QA | Ativo |
-| RISK-018 | Legibilidade e captura com fonte ampliada | Médio | Média | UX + Frontend + QA | Ativo |
+| RISK-018 | Legibilidade e captura com fonte ampliada | Médio | Média | UX + Frontend + QA | Ativo (`msg-013` legível na Home do emulador; sem captura nem fonte ampliada) |
 
 A linha da RISK-010 foi alinhada ao status já registrado na seção do próprio risco ("Mitigado parcialmente").
 
@@ -706,3 +734,5 @@ A próxima revisão deve verificar se:
 **Próxima revisão:** após a primeira execução observada do app (RISK-016), o spike de compartilhamento em Android (RISK-009, RISK-018) e a implementação do histórico (RISK-017).
 
 **Revisão de auditoria (12/11/2026):** RISK-015 e RISK-016 receberam atualização. RISK-001, RISK-009, RISK-014, RISK-017 e RISK-018 foram revisados sem mudança: o código de compartilhamento, captura, histórico e build continua ausente (busca em `app/src` e `app/eas.json` inexistente). Nenhum risco novo foi criado. Os riscos existentes cobrem compartilhamento, compatibilidade com o Expo, ausência de execução, histórico e concorrência de gravações, legibilidade e dependências.
+
+**Revisão EP.06 (09/12/2026):** RISK-001, RISK-009, RISK-014, RISK-015 e RISK-018 atualizados e mantidos ativos. RISK-016 passou a mitigado parcialmente porque a Home e a sheet de imagem foram vistas no emulador. Nenhum desses riscos foi encerrado. RISK-017 segue ativo: US-09 continua sem código. Nenhum risco novo foi aberto; o possível segundo fallback textual ficou como teste direcionado dentro de RISK-009.

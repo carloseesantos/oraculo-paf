@@ -512,6 +512,71 @@ As capturas demonstram funcionamento inicial da interação Consultar → Mensag
 
 Permanecem pendentes os testes de acessibilidade, execução em dispositivo físico, compartilhamento, persistência local e build interna.
 
+---
+
+## 2026-12-09 — EP.06: compartilhamento da US-07 e auditoria do PMO
+
+### Objetivo
+
+Implementar o primeiro compartilhamento (US-07) e, no encerramento, confrontar handoffs, código, commits e capturas antes de escrever o capítulo 6. Sem tag, sem push e sem promover `app.version`.
+
+### Cronologia observada
+
+- **08/12/2026, 20:06:44–20:10:28** — oito capturas com metadado `Software=gnome-screenshot` e `Creation Time` nessa faixa. Arquivos: `docs/evidences/EP06-S01.png`, `S02.png`, `S03A.png`, `S03B.png`, `S04.png`, `S05.png`, `S06.png`, `S08.png`. Não há `EP06-S07.png`. O relógio desenhado no emulador marca 8:04–8:08; o carimbo do arquivo é o do host, por volta das 20h.
+- **08/12/2026, 20:16** — commit `96ea4a2`: `HomeScreen`, `MessageCard` com ref, `ShareButton`, `shareService`, seleção de mensagem só em `__DEV__`.
+- **08/12/2026, 20:21** — commit `fc46ebd`: `expo-sharing@~58.0.24`, `react-native-view-shot@6.1.1`, plugin em `app.json`, handoffs do Architect, do Frontend e do QA Planner, as oito imagens e um modelo de resultados em que todos os casos estavam `NOT RUN`. O handoff do Frontend, no mesmo commit, diz que o emulador estava indisponível.
+- **09/12/2026, 15:45** — commit `58ee6a6`, ainda não enviado ao remoto: reescreve `docs/EP06_QA_RESULTS.md` com a leitura das imagens e a declaração do responsável pelo produto. Autor do commit: Carlos Eugenio.
+- **09/12/2026, auditoria do PMO** — working tree limpa antes desta consolidação. Branch `feat/ep06-us07-share`, um commit à frente de `origin/feat/ep06-us07-share`. `main` local e `origin/main` em `d8c17d4`. Tag existente: `ep05-v5.0`. `app.version` continua `5.0`. `app/package.json` e `app/app.json` continuam `1.0.0`.
+
+### Agentes e o que a auditoria confirmou
+
+- **Architect** — `docs/EP06_ARC_HANDOFF.md`. Proposta de arquitetura. O próprio texto diz que não implementou nem testou. O código posterior segue o contrato: captura da view do card, `expo-sharing`, fallback por `Share.share`, `invoked` sem significar entrega.
+- **Frontend** — código e dependências conferidos. Verificações que ele relatou e o PMO repetiu: `npm run typecheck` exit 0; `npm run check:messages` 17/17; `npx expo export --platform android` exit 0, 643 módulos. O export de produção contém "Compartilhar", `image/png`, `captureRef` e `view-shot`, e não contém `__ORACULO_SHARE_QA__` nem as mensagens de falha forçada. A frase do handoff sobre emulador indisponível não descreve as imagens commitadas junto com ele.
+- **QA Planner** — `docs/EP06_QA_SHARE_PLAN.md`, escrito contra a `main` em que a US-07 ainda não existia. Os 17 casos nasciam `NOT RUN`. O plano permanece como protocolo, não como resultado.
+- **QA Auditor** — `docs/EP06_QA_RESULTS.md`. Declara que não executou testes próprios. Classificou as imagens e registrou a homologação humana. O PMO concordou com a classificação depois de olhar os PNGs: Q03 `PASS` visual; Q12 `PASS (PO)`; cinco `BLOCKED`; dez `NOT RUN`; zero `FAIL`.
+- **Responsável pelo produto** — declarou que o compartilhamento e o fallback funcionaram e que o Android físico não seria testado por falta de dispositivo (DEC-027).
+- **PMO** — esta entrada, mais `docs/EP06_EXECUTION_REPORT.md`, `docs/EP06_EDITORIAL_HANDOFF.md` e a atualização de tarefas, checklist, decisões, riscos e README.
+
+### Comandos do PMO (Node v24.13.0, npm 11.6.2, a partir de `app/`)
+
+| Comando | Resultado |
+|---|---|
+| `npm run typecheck` | exit 0 |
+| `npm run check:messages` | 17/17; 18 válidas; `shareable=false`: 0 |
+| `npx expo export --platform android` | exit 0; 643 módulos; bundle em `/tmp`, não versionado |
+| `npx expo install --check` | exit 1; espera `expo ~58.1.2`, `expo-status-bar ~58.0.6`, `react-native` 0.88.2 |
+| `npx expo-doctor` | 19/20, mesma defasagem |
+| `npm audit` | 8 vulnerabilidades (1 critical, 1 high, 6 moderate). `--force` instalaria `expo@52.0.49`. Não aplicado |
+| `adb` | comando ausente nesta máquina |
+
+### O que as imagens mostram
+
+Janela "Android Emulator - Medium_Phone_API_3...", 522×1195, incluindo a moldura do emulador. `msg-015` na Home e na sheet; Google Lens leu esse card; a Home voltou usável com o mesmo texto; em seguida `msg-001` na Home e na sheet; por último `msg-013` só na Home. As prévias dizem "Sharing image" e não incluem Consultar nem Compartilhar. Não há modo avião, fonte ampliada, sheet de texto, vídeo, log nem aparelho físico.
+
+### Problemas
+
+- O handoff do Frontend e o modelo inicial de resultados negam execução no mesmo commit que adiciona as capturas.
+- As capturas são anteriores ao commit do código (20:06–20:10 contra 20:16). A interface combina com esse código; o hash em execução não está estampado na imagem.
+- O diário de 12/11/2026 fala em capturas da primeira consulta, mas o commit `d8c17d4` só alterou oito linhas deste arquivo.
+- Há um caminho de código em que uma falha do primeiro fallback textual pode disparar uma segunda tentativa. Não foi observado em teste.
+
+### Correções desta auditoria
+
+Nenhuma correção de produto. A documentação de gestão passou a separar implementação, observação no emulador, declaração humana e validação em Android físico. `app.version` não foi para 6.0: isso espera revisão humana. Tag sugerida depois da revisão: `ep06-v6.0`.
+
+### Decisão tomada
+
+DEC-026 registra as bibliotecas dentro da ADR-005. DEC-027 registra a homologação limitada. A US-07 não foi aprovada como aceite formal. O MVP continua incompleto enquanto US-09 e US-13 estiverem pendentes.
+
+### Próximo passo
+
+1. Revisão humana deste diff.
+2. Se aprovado, gravar `app.version` 6.0 deixando explícito que a rodada fechou e que a US-07 não foi aprovada; só então considerar commit e a tag `ep06-v6.0`. Sem push até pedido explícito.
+3. Quando houver aparelho, executar US07-T01 e os cenários ainda `NOT RUN` ou `BLOCKED`.
+4. US-09 e, depois, US-13.
+
+---
+
 # Status atual da jornada
 
 ✅ Problema definido
@@ -530,7 +595,12 @@ Permanecem pendentes os testes de acessibilidade, execução em dispositivo fís
 ✅ Base de 18 mensagens aprovada pelo responsável pelo produto (EP.05)
 ✅ Especificação UX/UI mínima (`docs/UX_UI_Especificacao_Minima.md`) — pendente de aprovação humana
 ✅ Estratégia de evidência da US-09 (`docs/QA_US09_Estrategia_Evidencia_EP05.md`) — casos NOT RUN
-✅ Scaffold Expo SDK 58 + primeira fatia Must (consulta offline na Home) — apenas verificação estática
+✅ Scaffold Expo SDK 58 + primeira fatia Must (consulta offline na Home)
 ✅ Consolidação EP.05 e versão documental 5.0 (`docs/EP05_EXECUTION_REPORT.md`; commit `2ce3ffa`, tag `ep05-v5.0`)
 ✅ Auditoria pós-consolidação e handoff editorial do EP.05 (12/11/2026, `docs/EP05_EDITORIAL_HANDOFF.md`)
-⏳ Próximo passo (EP.06): primeira execução observada do app, spike de compartilhamento em Android e histórico local
+✅ Home observada no Android Emulator (diário de 12/11/2026 sem imagem; oito capturas em 08/12/2026)
+✅ US-07 implementada: card, botão Compartilhar, captura PNG e sheet de imagem no emulador
+✅ Homologação humana limitada do compartilhamento e do fallback no emulador (DEC-027, 09/12/2026)
+⏳ US-07 sem aceite formal: Android físico, fallback sem evidência independente e a maior parte dos cenários de QA
+⏳ US-09 (histórico) e US-13 (build interna) pendentes — MVP incompleto
+⏳ Versão documental 6.0 proposta, ainda não aplicada (`app.version` = 5.0)
